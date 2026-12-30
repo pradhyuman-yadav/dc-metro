@@ -12,6 +12,9 @@ export function ThemeSync() {
       }
     };
     window.addEventListener('message', handler);
+    // Tell an embedding page we are listening, so it can send its theme. Its own
+    // 'load' event can fire before this component mounts. Carries no data.
+    if (window.parent !== window) window.parent.postMessage({ type: 'THEME_READY' }, '*');
     return () => window.removeEventListener('message', handler);
   }, [setTheme]);
   return null;
