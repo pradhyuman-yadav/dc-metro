@@ -50,6 +50,18 @@ body,
 }
 
 /*
+ * Base map looks. The OpenStreetMap tiles have one colour style, so the pale and
+ * dark versions are filters on the tile pane; lines, stations and trains sit in
+ * other panes and keep their colours.
+ */
+.leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.08) contrast(0.7);
+}
+.dark .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) brightness(0.8) contrast(0.85);
+}
+
+/*
  * Station progress ring — clockwise fill animation.
  *
  * Leaflet renders CircleMarker as an SVG <path> element.

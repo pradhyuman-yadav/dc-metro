@@ -176,7 +176,7 @@ export default function TrainLayer({ trainsRef, pathsMap }: TrainLayerProps) {
 
         drawRoundedRect(ctx, -w / 2, -h / 2, w, h, r);
         // Use a darkened shade so trains are clearly visible against the
-        // light CartoDB basemap without washing out into the line colour
+        // light basemap without washing out into the line colour
         ctx.fillStyle = darkenColour(train.routeColour, 0.6);
         ctx.fill();
 

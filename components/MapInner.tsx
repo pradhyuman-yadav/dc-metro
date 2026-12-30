@@ -62,36 +62,13 @@ function AttributionBottomLeft() {
   return null;
 }
 
-const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-const TILE_DARK  = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-
-export const TILE_URL         = TILE_LIGHT; // exported for tests
-export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | Built by <a href="https://github.com/pradhyuman-yadav" target="_blank" rel="noopener noreferrer">Pradhyuman</a>';
-export const TILE_SUBDOMAINS  = "abcd";
-export const TILE_MAX_ZOOM    = 20;
-
-/** Swaps the tile layer URL when the theme changes without remounting the map. */
-function TileThemeSwitcher() {
-  const { resolvedTheme } = useTheme();
-  const map = useMap();
-  const layerRef = useRef<L.TileLayer | null>(null);
-
-  useEffect(() => {
-    const url = resolvedTheme === "dark" ? TILE_DARK : TILE_LIGHT;
-    if (layerRef.current) {
-      layerRef.current.setUrl(url);
-    } else {
-      const layer = L.tileLayer(url, {
-        attribution: TILE_ATTRIBUTION,
-        subdomains: TILE_SUBDOMAINS,
-        maxZoom: TILE_MAX_ZOOM,
-      }).addTo(map);
-      layerRef.current = layer;
-    }
-  }, [resolvedTheme, map]);
-
-  return null;
-}
+// OpenStreetMap's standard tiles: no API key. Their policy asks for exactly this
+// URL (no subdomains), visible attribution and a Referer header.
+// https://operations.osmfoundation.org/policies/tiles/
+// The pale and dark looks are CSS filters on .leaflet-tile-pane in globals.css.
+export const TILE_URL         = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Built by <a href="https://github.com/pradhyuman-yadav" target="_blank" rel="noopener noreferrer">Pradhyuman</a>';
+export const TILE_MAX_ZOOM    = 19;
 
 export default function MapInner() {
   const { routes, loading, error } = useSubwayRoutes();
@@ -164,13 +141,11 @@ export default function MapInner() {
       >
         <BoundsEnforcer />
         <AttributionBottomLeft />
-        <TileThemeSwitcher />
         <MapRefCapture mapRef={mapRef} />
-        {/* Base tile layer for initial render (TileThemeSwitcher takes over after mount) */}
         <TileLayer
           attribution={TILE_ATTRIBUTION}
-          url={isDark ? TILE_DARK : TILE_LIGHT}
-          subdomains={TILE_SUBDOMAINS}
+          url={TILE_URL}
+          referrerPolicy="strict-origin-when-cross-origin"
           maxZoom={TILE_MAX_ZOOM}
         />
         <SubwayLayer routes={routes} />

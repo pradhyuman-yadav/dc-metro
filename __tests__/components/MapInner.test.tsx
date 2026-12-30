@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { DC_CENTER, DEFAULT_ZOOM, TILE_URL, TILE_ATTRIBUTION, TILE_SUBDOMAINS, TILE_MAX_ZOOM } from '@/components/MapInner';
+import { DC_CENTER, DEFAULT_ZOOM, TILE_URL, TILE_ATTRIBUTION, TILE_MAX_ZOOM } from '@/components/MapInner';
 
 vi.mock('leaflet/dist/leaflet.css', () => ({}));
 vi.mock('leaflet', () => ({
@@ -77,9 +77,9 @@ describe('MapInner', () => {
     expect(mockMapContainer.mock.calls[0][0].zoom).toBe(12);
   });
 
-  it('uses CartoDB Positron tile URL', () => {
+  it('uses the keyless OpenStreetMap tile URL', () => {
     render(<MapInner />);
-    expect(mockTileLayer.mock.calls[0][0].url).toContain('basemaps.cartocdn.com/light_all');
+    expect(mockTileLayer.mock.calls[0][0].url).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
   });
 
   it('includes OpenStreetMap attribution', () => {
@@ -87,19 +87,14 @@ describe('MapInner', () => {
     expect(mockTileLayer.mock.calls[0][0].attribution).toContain('OpenStreetMap');
   });
 
-  it('includes CARTO attribution', () => {
+  it('sends a referrer, which the tile policy requires', () => {
     render(<MapInner />);
-    expect(mockTileLayer.mock.calls[0][0].attribution).toContain('CARTO');
+    expect(mockTileLayer.mock.calls[0][0].referrerPolicy).toBe('strict-origin-when-cross-origin');
   });
 
-  it('uses abcd subdomains', () => {
+  it('allows max zoom of 19', () => {
     render(<MapInner />);
-    expect(mockTileLayer.mock.calls[0][0].subdomains).toBe('abcd');
-  });
-
-  it('allows max zoom of 20', () => {
-    render(<MapInner />);
-    expect(mockTileLayer.mock.calls[0][0].maxZoom).toBe(20);
+    expect(mockTileLayer.mock.calls[0][0].maxZoom).toBe(19);
   });
 });
 
@@ -123,9 +118,9 @@ describe('DC_CENTER constant', () => {
   });
 });
 
-describe('Tile constants (CartoDB Positron / Silver style)', () => {
-  it('TILE_URL points to CartoDB light_all', () => {
-    expect(TILE_URL).toContain('basemaps.cartocdn.com/light_all');
+describe('Tile constants (OpenStreetMap)', () => {
+  it('TILE_URL points to OpenStreetMap', () => {
+    expect(TILE_URL).toContain('tile.openstreetmap.org');
   });
 
   it('TILE_URL is a valid tile template with {z}/{x}/{y}', () => {
@@ -136,16 +131,8 @@ describe('Tile constants (CartoDB Positron / Silver style)', () => {
     expect(TILE_ATTRIBUTION).toContain('OpenStreetMap');
   });
 
-  it('TILE_ATTRIBUTION credits CARTO', () => {
-    expect(TILE_ATTRIBUTION).toContain('CARTO');
-  });
-
-  it('TILE_SUBDOMAINS is "abcd"', () => {
-    expect(TILE_SUBDOMAINS).toBe('abcd');
-  });
-
-  it('TILE_MAX_ZOOM is 20', () => {
-    expect(TILE_MAX_ZOOM).toBe(20);
+  it('TILE_MAX_ZOOM is 19', () => {
+    expect(TILE_MAX_ZOOM).toBe(19);
   });
 });
 
